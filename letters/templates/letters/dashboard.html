@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}داشبورد{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>
+                <i class="bi bi-grid-3x3-gap"></i>
+                داشبورد نامه‌ها
+            </h2>
+
+            <div class="d-flex gap-2">
+                <!-- ✅ دکمه بایگانی -->
+                <a href="{% url 'archive_template:archived_letters' %}"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-archive"></i>
+                    بایگانی
+                </a>
+
+                <!-- نامه جدید -->
+                <a href="{% url 'compose' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    نامه جدید
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" id="statusTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="all-tab" data-bs-toggle="tab"
+                data-bs-target="#all" type="button">
+            <i class="bi bi-list-ul"></i>
+            همه ({{ count_all }})
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="draft-tab" data-bs-toggle="tab"
+                data-bs-target="#draft" type="button">
+            <i class="bi bi-file-earmark"></i>
+            پیش‌نویس ({{ count_draft }})
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="sent-tab" data-bs-toggle="tab"
+                data-bs-target="#sent" type="button">
+            <i class="bi bi-send"></i>
+            ارسال شده ({{ count_sent }})
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="received-tab" data-bs-toggle="tab"
+                data-bs-target="#received" type="button">
+            <i class="bi bi-inbox"></i>
+            دریافت شده ({{ count_received }})
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Contents -->
+<div class="tab-content" id="statusTabsContent">
+
+    <!-- TAB: همه -->
+    <div class="tab-pane fade show active" id="all" role="tabpanel">
+        {% include 'letters/partials/letters_table.html' with letters=letters %}
+    </div>
+
+    <!-- TAB: پیش‌نویس -->
+    <div class="tab-pane fade" id="draft" role="tabpanel">
+        {% include 'letters/partials/letters_table.html' with letters=draft_letters %}
+    </div>
+
+    <!-- TAB: ارسال شده -->
+    <div class="tab-pane fade" id="sent" role="tabpanel">
+        {% include 'letters/partials/letters_table.html' with letters=sent_letters %}
+    </div>
+
+    <!-- TAB: دریافت شده -->
+    <div class="tab-pane fade" id="received" role="tabpanel">
+        {% include 'letters/partials/letters_table.html' with letters=received_letters %}
+    </div>
+</div>
+
+<!-- Empty State -->
+{% if not letters %}
+<div class="alert alert-info text-center mt-4">
+    <i class="bi bi-info-circle fs-1"></i>
+    <h4 class="mt-3">هنوز نامه‌ای ثبت نشده است</h4>
+    <p>برای شروع، یک نامه جدید ایجاد کنید</p>
+    <a href="{% url 'compose' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        نامه جدید
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

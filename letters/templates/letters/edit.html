@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ویرایش نامه{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        ویرایش نامه
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="receiver" class="form-label">گیرنده *</label>
+                            <select class="form-select" id="receiver" name="receiver" required>
+                                <option value="">انتخاب کنید...</option>
+                                {% for user in recipients %}
+                                <option value="{{ user.id }}" {% if user.id == letter.receiver.id %}selected{% endif %}>
+                                    {{ user.get_full_name|default:user.username }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">موضوع *</label>
+                            <input type="text" class="form-control" id="subject" name="subject" 
+                                   value="{{ letter.subject }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="body" class="form-label">متن نامه *</label>
+                            <textarea class="form-control" id="body" name="body" rows="10" required>{{ letter.body }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="attachment" class="form-label">پیوست</label>
+                            {% if letter.attachment %}
+                            <div class="alert alert-info">
+                                فایل فعلی: <a href="{{ letter.attachment.url }}" target="_blank">{{ letter.attachment.name }}</a>
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" id="attachment" name="attachment">
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="action" value="send" class="btn btn-success">
+                                <i class="bi bi-send me-1"></i> ارسال
+                            </button>
+                            <button type="submit" name="action" value="save" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i> ذخیره پیش‌نویس
+                            </button>
+                            <a href="{% url 'drafts' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-1"></i> انصراف
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

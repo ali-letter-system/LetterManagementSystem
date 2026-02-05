@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}نامه جدید{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-envelope-plus"></i>
+                    نوشتن نامه جدید
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">عنوان نامه <span class="text-danger">*</span></label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="subject" 
+                            name="subject" 
+                            required
+                            placeholder="عنوان نامه را وارد کنید">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="receiver" class="form-label">گیرنده</label>
+                        <select class="form-select" id="receiver" name="receiver">
+                            <option value="">-- انتخاب کنید --</option>
+                            {% for user in users %}
+                            <option value="{{ user.id }}">
+                                {{ user.get_full_name|default:user.username }} ({{ user.username }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">می‌توانید بعداً گیرنده را مشخص کنید</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="body" class="form-label">متن نامه <span class="text-danger">*</span></label>
+                        <textarea 
+                            class="form-control" 
+                            id="body" 
+                            name="body" 
+                            rows="10" 
+                            required
+                            placeholder="متن نامه را وارد کنید"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="attachment" class="form-label">پیوست (اختیاری)</label>
+                        <input 
+                            type="file" 
+                            class="form-control" 
+                            id="attachment" 
+                            name="attachment">
+                        <small class="text-muted">فرمت‌های مجاز: PDF, Word, تصویر</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-save"></i>
+                            ذخیره پیش‌نویس
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i>
+                            انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

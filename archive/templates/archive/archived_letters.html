@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>📁 نامه‌های بایگانی‌شده</h3>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>عنوان</th>
+            <th>فرستنده</th>
+            <th>گیرنده</th>
+            <th>تاریخ بایگانی</th>
+            <th>عملیات</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in archived_letters %}
+        <tr>
+            <td>{{ item.letter.subject }}</td>
+            <td>{{ item.letter.sender }}</td>
+            <td>{{ item.letter.receiver }}</td>
+            <td>{{ item.archived_at|date:"Y/m/d H:i" }}</td>
+            <td>
+                <a href="{% url 'letter_detail' item.letter.id %}"
+                   class="btn btn-sm btn-info">👁 مشاهده</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center">
+                بایگانی خالی است
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

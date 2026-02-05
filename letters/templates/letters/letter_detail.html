@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ letter.subject }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>
+                <i class="bi bi-envelope-open"></i>
+                جزئیات نامه
+            </h3>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-right"></i>
+                بازگشت به داشبورد
+            </a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">{{ letter.subject }}</h4>
+                    {% if letter.status == 'draft' %}
+                    <span class="badge bg-secondary fs-6">
+                        <i class="bi bi-file-earmark"></i>
+                        پیش‌نویس
+                    </span>
+                    {% elif letter.status == 'sent' %}
+                    <span class="badge bg-success fs-6">
+                        <i class="bi bi-send-check"></i>
+                        ارسال شده
+                    </span>
+                    {% elif letter.status == 'received' %}
+                    <span class="badge bg-primary fs-6">
+                        <i class="bi bi-inbox-fill"></i>
+                        دریافت شده
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <strong><i class="bi bi-hash"></i> شماره نامه:</strong>
+                            <span class="text-muted">{{ letter.letter_number }}</span>
+                        </p>
+                        <p class="mb-2">
+                            <strong><i class="bi bi-person"></i> فرستنده:</strong>
+                            <span class="text-muted">
+                                {{ letter.sender.get_full_name|default:letter.sender.username }}
+                            </span>
+                        </p>
+                        <p class="mb-2">
+                            <strong><i class="bi bi-person-check"></i> گیرنده:</strong>
+                            <span class="text-muted">
+                                {% if letter.receiver %}
+                                {{ letter.receiver.get_full_name|default:letter.receiver.username }}
+                                {% else %}
+                                <span class="badge bg-secondary">تعیین نشده</span>
+                                {% endif %}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <strong><i class="bi bi-calendar-plus"></i> تاریخ ایجاد:</strong>
+                            <span class="text-muted">{{ letter.created_at|date:"Y/m/d - H:i" }}</span>
+                        </p>
+                        {% if letter.sent_at %}
+                        <p class="mb-2">
+                            <strong><i class="bi bi-send"></i> تاریخ ارسال:</strong>
+                            <span class="text-muted">{{ letter.sent_at|date:"Y/m/d - H:i" }}</span>
+                        </p>
+                        {% endif %}
+                        {% if letter.attachment %}
+                        <p class="mb-2">
+                            <strong><i class="bi bi-paperclip"></i> پیوست:</strong>
+                            <a href="{{ letter.attachment.url }}" target="_blank" class="text-primary">
+                                دانلود فایل
+                            </a>
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="bg-light p-4 rounded">
+                    <h5 class="mb-3">
+                        <i class="bi bi-file-text"></i>
+                        متن نامه:
+                    </h5>
+                    <div style="white-space: pre-wrap; line-height: 1.8;">{{ letter.body }}</div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        {% if letter.status == 'draft' and letter.sender == user %}
+                        <a href="{% url 'letter_edit' letter.id %}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i>
+                            ویرایش
+                        </a>
+                        <form method="post" action="{% url 'letter_send' letter.id %}" style="display: inline;" onsubmit="return confirm('آیا از ارسال این نامه اطمینان دارید؟');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-send"></i>
+                                ارسال نامه
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary"
+                        <i class="bi bi-arrow-right"></i>
+                        بازگشت
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
