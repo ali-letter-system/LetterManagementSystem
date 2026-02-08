@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db.models import Q
+from django.utils import timezone
 
 from letters.models import Letter
 from archive.models import ArchivedLetter
@@ -11,7 +12,7 @@ User = get_user_model()
 
 
 # =======================
-# Dashboard (4 Tabs)
+# Dashboard
 # =======================
 @login_required
 def dashboard_view(request):
@@ -34,16 +35,17 @@ def dashboard_view(request):
 
     draft_letters = letters.filter(
         sender=user,
-        receiver__isnull=True
+        status='draft'
     )
 
     sent_letters = letters.filter(
         sender=user,
-        receiver__isnull=False
+        status='sent'
     )
 
     received_letters = letters.filter(
-        receiver=user
+        receiver=user,
+        status='sent'
     )
 
     context = {
@@ -52,7 +54,6 @@ def dashboard_view(request):
         'sent_letters': sent_letters,
         'received_letters': received_letters,
 
-        # ✅ شمارنده‌ها
         'count_all': letters.count(),
         'count_draft': draft_letters.count(),
         'count_sent': sent_letters.count(),
@@ -60,7 +61,6 @@ def dashboard_view(request):
     }
 
     return render(request, 'letters/dashboard.html', context)
-
 
 
 # =======================
@@ -72,6 +72,7 @@ def compose_letter(request):
         receiver_id = request.POST.get('receiver')
         subject = request.POST.get('subject')
         body = request.POST.get('body')
+        attachment = request.FILES.get('attachment')  # ✅ مهم
 
         receiver = get_object_or_404(User, id=receiver_id)
 
@@ -79,7 +80,10 @@ def compose_letter(request):
             sender=request.user,
             receiver=receiver,
             subject=subject,
-            body=body
+            body=body,
+            attachment=attachment,  # ✅ ذخیره پیوست
+            status='sent',
+            sent_at=timezone.now()
         )
 
         messages.success(request, 'نامه با موفقیت ارسال شد.')
@@ -87,6 +91,7 @@ def compose_letter(request):
 
     users = User.objects.exclude(id=request.user.id)
     return render(request, 'letters/compose.html', {'users': users})
+
 
 
 # =======================
@@ -99,14 +104,68 @@ def letter_detail(request, pk):
 
 
 # =======================
-# Archive Letter (✅ اصلاح‌شده)
+# Edit Draft Letter
+# =======================
+@login_required
+def letter_edit(request, pk):
+    letter = get_object_or_404(
+        Letter,
+        pk=pk,
+        sender=request.user,
+        status='draft'
+    )
+
+    if request.method == 'POST':
+        letter.subject = request.POST.get('subject')
+        letter.body = request.POST.get('body')
+
+        if 'attachment' in request.FILES:
+            letter.attachment = request.FILES['attachment']
+
+        letter.save()
+        messages.success(request, 'پیش‌نویس با موفقیت ویرایش شد.')
+        return redirect('letter_detail', pk=letter.pk)
+
+    return render(request, 'letters/letter_edit.html', {
+        'letter': letter
+    })
+
+
+# =======================
+# Send Draft Letter
+# =======================
+@login_required
+def letter_send(request, pk):
+    letter = get_object_or_404(
+        Letter,
+        pk=pk,
+        sender=request.user,
+        status='draft'
+    )
+
+    if request.method == 'POST':
+        letter.status = 'sent'
+        letter.sent_at = timezone.now()
+        letter.save()
+
+        messages.success(request, 'نامه با موفقیت ارسال شد.')
+        return redirect('dashboard')
+
+    messages.error(request, 'درخواست نامعتبر است.')
+    return redirect('letter_detail', pk=pk)
+
+
+# =======================
+# Archive Letter
 # =======================
 @login_required
 def archive_letter(request, letter_id):
     letter = get_object_or_404(Letter, id=letter_id)
 
-    # جلوگیری از بایگانی تکراری
-    if ArchivedLetter.objects.filter(letter=letter, archived_by=request.user).exists():
+    if ArchivedLetter.objects.filter(
+        letter=letter,
+        archived_by=request.user
+    ).exists():
         messages.warning(request, 'این نامه قبلاً بایگانی شده است.')
         return redirect('dashboard')
 
@@ -115,19 +174,21 @@ def archive_letter(request, letter_id):
         archived_by=request.user
     )
 
-    # ❌ حذف نامه انجام نمی‌شود
     messages.success(request, 'نامه با موفقیت بایگانی شد.')
     return redirect('dashboard')
 
 
 # =======================
-# Archived Letters (Template View)
+# Archived Letters
 # =======================
 @login_required
 def archived_letters(request):
     archived_letters = ArchivedLetter.objects.filter(
         archived_by=request.user
-    ).select_related('letter', 'letter__sender').order_by('-archived_at')
+    ).select_related(
+        'letter',
+        'letter__sender'
+    ).order_by('-archived_at')
 
     return render(
         request,

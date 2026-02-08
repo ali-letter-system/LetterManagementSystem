@@ -56,7 +56,8 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="{% url 'logout' %}">
+                                <!-- 🔴 اصلاح لینک خروج در base.html -->
+                                <a class="dropdown-item" href="{% url 'accounts_templates:logout' %}">
                                     <i class="bi bi-box-arrow-right"></i>
                                     خروج
                                 </a>
